@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>p5.js Projects Landing Page</title>
+
+  <style>
+    /* 전체 화면 정중앙 정렬 */
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+
+      background: #000;
+      overflow: hidden;
+    }
+
+    /* 2×2 프로젝트 그리드 */
+    .grid-wrapper {
+      width: calc(600px * 2 + 60px);    /* 두 개(1200px) + gap(30px x 2) = 1260px */
+      height: calc(400px * 2 + 60px);   /* 두 개(800px) + gap(30px x 2) = 860px */
+      
+      max-width: 90vw;
+      max-height: 90vh;
+
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+
+      gap: 30px;
+    }
+
+    /* 프로젝트 영역 */
+    .project-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+
+      min-width: 600px;
+      min-height: 400px;
+
+      background: #111;
+      border-radius: 8px;
+
+      overflow: hidden;   /* 스크롤 방지 */
+      cursor: pointer;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* 항상 실행되는 iframe */
+    .project-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+
+      /* iframe 내부가 스크롤을 만들지 못하도록 */
+      overflow: hidden;
+    }
+
+    /* 상단 오버레이 */
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+
+      width: 100%;
+      padding: 12px;
+
+      background: rgba(0, 0, 0, 0.45);
+      color: white;
+      font-size: 14px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .overlay-title {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    /* 전체 화면 뷰 */
+    #fullscreen-view {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: black;
+      z-index: 9999;
+
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    #fullscreen-view.active {
+      display: block;
+      opacity: 1;
+    }
+
+    #fullscreen-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* 닫기 버튼 */
+    #close-btn {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 10000;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 8px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    /* 하단 제작자 소개 */
+    footer {
+      margin-top: 35px;
+      margin-bottom: 10px;
+      color: #ccc;
+      font-size: 13px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="grid-wrapper">
+
+    <!-- 프로젝트 1 -->
+    <div class="project-container" onclick="openFullscreen('project1/index.html')">
+      <iframe class="project-frame" src="project1/index.html"></iframe>
+      <div class="overlay">
+        <div class="overlay-title">프로젝트 1</div>
+        추상화를 그리는 과제입니다. 꽃을 원들의 모음으로 추상화해 작은 캔버스 위에 담아냈습니다.
+      </div>
+    </div>
+
+    <!-- 프로젝트 4 -->
+    <div class="project-container" onclick="openFullscreen('project4/index.html')">
+      <iframe class="project-frame" src="project4/index.html"></iframe>
+      <div class="overlay">
+        <div class="overlay-title">프로젝트 4</div>
+        프로젝트1의 코드에 시간에 따른 애니메이션을 추가한 과제입니다. 시간에 따라 꽃이 피고 지는 과정을 추상적으로 그려냈습니다.
+      </div>
+    </div>
+
+    <!-- 프로젝트 2 -->
+    <div class="project-container" onclick="openFullscreen('project2/index.html')">
+      <iframe class="project-frame" src="project2/index.html"></iframe>
+      <div class="overlay">
+        <div class="overlay-title">프로젝트 2</div>
+        자신의 캐리커처를 그리는 과제입니다.
+      </div>
+    </div>
+
+    <!-- 프로젝트 3 -->
+    <div class="project-container" onclick="openFullscreen('project3/index.html')">
+      <iframe class="project-frame" src="project3/index.html"></iframe>
+      <div class="overlay">
+        <div class="overlay-title">프로젝트 3</div>
+        과제2의 캐리커처를 움직이는 과제입니다. 단축키를 활용해 몇몇 동작을 수행할 수 있도록 구현했습니다.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 전체 화면 overlay -->
+  <div id="fullscreen-view">
+    <div id="close-btn" onclick="closeFullscreen()">닫기</div>
+    <iframe id="fullscreen-frame"></iframe>
+  </div>
+
+  <!-- 제작자 소개 -->
+  <footer>
+    © 2025 김민준 (소프트웨어 22) — 2025년도 2학기 p5.js 프로젝트 모음
+  </footer>
+
+  <script>
+    function openFullscreen(src) {
+      const view = document.getElementById("fullscreen-view");
+      const frame = document.getElementById("fullscreen-frame");
+      frame.src = src;
+      view.style.display = "block";
+      setTimeout(() => view.classList.add("active"), 10);
+    }
+
+    function closeFullscreen() {
+      const view = document.getElementById("fullscreen-view");
+      const frame = document.getElementById("fullscreen-frame");
+      view.classList.remove("active");
+      setTimeout(() => {
+        view.style.display = "none";
+        frame.src = "";
+      }, 350);
+    }
+  </script>
+
+</body>
+</html>
